@@ -1,5 +1,6 @@
 from pathlib import Path
 
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'replace-this-with-your-own-secret-key'
@@ -28,3 +29,5 @@ WSGI_APPLICATION = 'typing_trainer.wsgi.application'
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'trainer' / 'static']
+# Папка, куда будут собираться все статические файлы в продакшене
+STATIC_ROOT = BASE_DIR / 'staticfiles'
