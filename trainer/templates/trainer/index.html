@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8">
+  <title>Hat ýazmagy öwrenýärin</title>
+  <link rel="stylesheet" href="{% static 'trainer/css/style.css' %}">
+  <script>
+    let words = [];
+    let currentIndex = -1;
+    let startTime = 0;
+
+    async function startTyping() {
+      const category = document.getElementById("category").value;
+      const response = await fetch(`/get_words/?category=${category}`);
+      const data = await response.json();
+      words = data.words;
+      currentIndex = 0;
+      document.getElementById("word").innerText = words[currentIndex];
+      document.getElementById("result").innerText = "";
+      document.getElementById("entry").value = "";
+      document.getElementById("entry").disabled = false;
+      document.getElementById("entry").focus();
+      startTime = new Date().getTime();
+    }
+
+    function checkWord() {
+      const entry = document.getElementById("entry");
+      const typed = entry.value.trim();
+      const current = words[currentIndex];
+      const result = document.getElementById("result");
+      const now = new Date().getTime();
+
+      if (typed === current) {
+  const elapsed = ((now - startTime) / 1000).toFixed(2);
+  result.innerText = `✔️ Dogry! Wagty: ${elapsed}s`;
+  result.style.color = "#22c55e";
+  entry.disabled = true;
+  document.querySelector('.buttons button:nth-child(2)').disabled = true; // disable "Barlamak"
+} else {
+  result.innerText = "❌ Ýalňyş!!!";
+  result.style.color = "#ef4444";
+}
+
+    }
+
+    function nextWord() {
+      currentIndex++;
+      if (currentIndex >= words.length) {
+        document.getElementById("word").innerText = "🎉 Hemme sözler tamamlandy!";
+        document.getElementById("entry").disabled = true;
+        return;
+      }
+      document.getElementById("word").innerText = words[currentIndex];
+      document.getElementById("result").innerText = "";
+      document.getElementById("entry").value = "";
+      document.getElementById("entry").disabled = false;
+      document.getElementById("entry").focus();
+      startTime = new Date().getTime();
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1>Hat ýazmagy öwrenýärin</h1>
+
+    <select id="category">
+      {% for c in categories %}
+        <option value="{{ c }}">{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <div id="word">Başlatmak düwmesine basyň</div>
+
+    <input id="entry" type="text" placeholder="Sözi ýazyň..." disabled>
+
+    <div class="buttons">
+      <button onclick="startTyping()">Başlatmak</button>
+      <button onclick="checkWord()">Barlamak</button>
+      <button onclick="nextWord()">Indiki</button>
+    </div>
+
+    <div id="result"></div>
+    <footer>Düwmejikler: Enter = Barlamak • Tab = Indiki</footer>
+  </div>
+</body>
+</html>
